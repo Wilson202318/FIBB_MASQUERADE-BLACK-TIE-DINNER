@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FIBB Masquerade Dinner Ticket System</title>
+    <title>FIBB Masquerade Dinner Ticket System</title>
+    <style>
+         :root {
+            --bg: #0b0f14;
+            --bg-soft: #111823;
+            --card: rgba(16, 23, 34, 0.88);
+            --card-strong: #131c2a;
+            --text: #f6f2e8;
+            --muted: #b4ab98;
+            --gold: #d8b36a;
+            --gold-2: #f0d7a2;
+            --accent: #8b1e2d;
+            --ok: #5ac58b;
+            --warn: #f5bf54;
+            --danger: #ee6b6e;
+            --border: rgba(216, 179, 106, 0.35);
+            --shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+            --radius: 16px;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+            color: var(--text);
+            background: radial-gradient(1200px 700px at -10% -20%, rgba(139, 30, 45, 0.22), transparent 60%), radial-gradient(800px 500px at 110% 10%, rgba(216, 179, 106, 0.18), transparent 60%), linear-gradient(130deg, #080b10, #0b0f14 45%, #131922);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .wrap {
+            max-width: 1120px;
+            margin: 0 auto;
+            display: grid;
+            gap: 16px;
+        }
+        
+        .topbar {
+            background: linear-gradient(135deg, rgba(17, 24, 35, 0.95), rgba(13, 19, 28, 0.94));
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 16px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .topbar::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: repeating-linear-gradient(45deg, transparent, transparent 12px, rgba(216, 179, 106, 0.05) 12px, rgba(216, 179, 106, 0.05) 14px);
+        }
+        
+        .title h1 {
+            font-size: clamp(1.15rem, 2.6vw, 1.85rem);
+            letter-spacing: 0.06em;
+            color: var(--gold-2);
+            text-transform: uppercase;
+        }
+        
+        .title p {
+            color: var(--muted);
+            font-size: 0.95rem;
+            margin-top: 2px;
+        }
+        
+        .clock {
+            text-align: right;
+            z-index: 1;
+        }
+        
+        .clock #liveDate {
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+        
+        .clock #liveTime {
+            display: block;
+            font-size: 1.25rem;
+            color: var(--gold-2);
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            margin-top: 2px;
+        }
+        
+        .panel {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            border: 1px solid var(--border);
+            background: rgba(20, 28, 42, 0.8);
+            color: var(--text);
+            padding: 10px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            transition: 0.25s;
+        }
+        
+        .tab-btn.active,
+        .tab-btn:hover {
+            background: linear-gradient(120deg, rgba(216, 179, 106, 0.25), rgba(139, 30, 45, 0.22));
+            border-color: rgba(240, 215, 162, 0.8);
+        }
+        
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 16px;
+            animation: rise 0.35s ease both;
+        }
+        
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .section-title {
+            color: var(--gold-2);
+            font-size: 1.03rem;
+            margin-bottom: 10px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        
+        .grid {
+            display: grid;
+            gap: 10px;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+        
+        label {
+            font-size: 0.84rem;
+            color: var(--muted);
+            margin-bottom: 5px;
+            display: block;
+        }
+        
+        input,
+        select,
+        textarea {
+            width: 100%;
+            border: 1px solid rgba(216, 179, 106, 0.25);
+            border-radius: 10px;
+            background: rgba(8, 12, 18, 0.85);
+            color: var(--text);
+            padding: 10px;
+            outline: none;
+        }
+        
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 2px rgba(216, 179, 106, 0.22);
+        }
+        
+        .btn {
+            border: 0;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s ease, opacity 0.2s;
+            color: #111;
+            background: linear-gradient(135deg, var(--gold-2), var(--gold));
+        }
+        
+        .btn:hover {
+            transform: translateY(-1px);
+            opacity: 0.95;
+        }
+        
+        .btn.secondary {
+            background: rgba(19, 28, 42, 0.9);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        
+        .btn.danger {
+            background: linear-gradient(135deg, #f59395, #ee6b6e);
+        }
+        
+        .account-box {
+            border: 1px dashed rgba(240, 215, 162, 0.55);
+            background: rgba(14, 21, 33, 0.7);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+            line-height: 1.55;
+        }
+        
+        .event-note {
+            margin-top: 8px;
+            color: var(--gold-2);
+            font-size: 0.9rem;
+        }
+        
+        .status {
+            display: inline-flex;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            border: 1px solid transparent;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        
+        .pending {
+            color: #221a04;
+            background: rgba(245, 191, 84, 0.92);
+            border-color: #f5bf54;
+        }
+        
+        .approved {
+            color: #052612;
+            background: rgba(90, 197, 139, 0.9);
+            border-color: #5ac58b;
+        }
+        
+        .rejected {
+            color: #2e0808;
+            background: rgba(238, 107, 110, 0.92);
+            border-color: #ee6b6e;
+        }
+        
+        .msg {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: var(--gold-2);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.92rem;
+        }
+        
+        th,
+        td {
+            border-bottom: 1px solid rgba(216, 179, 106, 0.18);
+            padding: 9px 7px;
+            text-align: left;
+            vertical-align: top;
+        }
+        
+        th {
+            color: var(--gold-2);
+            font-size: 0.83rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .row-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        
+        .admin-tools {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+        
+        .table-shell {
+            overflow-x: auto;
+            border: 1px solid rgba(216, 179, 106, 0.12);
+            border-radius: 12px;
+            background: rgba(7, 12, 18, 0.35);
+        }
+        
+        .sync-note {
+            font-size: 0.84rem;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+        
+        .mini {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: rgba(19, 28, 42, 0.9);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+        
+        .mini.ok {
+            background: rgba(90, 197, 139, 0.2);
+            border-color: rgba(90, 197, 139, 0.65);
+        }
+        
+        .mini.no {
+            background: rgba(238, 107, 110, 0.2);
+            border-color: rgba(238, 107, 110, 0.65);
+        }
+        
+        .portal {
+            display: none;
+        }
+        
+        .portal.active {
+            display: block;
+        }
+        
+        .footer {
+            color: var(--muted);
+            font-size: 0.82rem;
+            text-align: center;
+            padding-bottom: 8px;
+        }
+        
+        @media (max-width: 900px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            .tab-btn {
+                min-height: 44px;
+            }
+        }
+        
+        @media (max-width: 700px) {
+            body {
+                padding: 10px;
+            }
+            .wrap {
+                gap: 12px;
+            }
+            .topbar {
+                padding: 14px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .clock {
+                text-align: left;
+                width: 100%;
+            }
+            .title h1 {
+                font-size: 1rem;
+                line-height: 1.35;
+            }
+            .title p {
+                font-size: 0.86rem;
+            }
+            .tabs {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                width: 100%;
+                gap: 8px;
+            }
+            .tab-btn {
+                width: 100%;
+                padding: 10px;
+                font-size: 0.92rem;
+            }
+            .card {
+                padding: 12px;
+            }
+            input,
+            select,
+            textarea,
+            .btn,
+            #trackBtn,
+            #adminLoginBtn {
+                min-height: 44px;
+                font-size: 16px;
+            }
+            #applicationForm>div[style*="margin-top"] {
+                flex-direction: column;
+            }
+            #applicationForm>div[style*="margin-top"] .btn {
+                width: 100%;
+            }
+            #adminPanelCard>div[style*="display: flex"] {
+                display: grid !important;
+                grid-template-columns: 1fr;
+            }
+            #searchInput,
+            #refreshBtn,
+            #logoutBtn {
+                max-width: 100% !important;
+                width: 100%;
+            }
+            .table-shell {
+                border: 0;
+                background: transparent;
+                overflow: visible;
+            }
+            table,
+            thead,
+            tbody,
+            th,
+            td,
+            tr {
+                display: block;
+            }
+            table {
+                min-width: 0;
+                margin-top: 0;
+            }
+            thead {
+                display: none;
+            }
+            tbody {
+                display: grid;
+                gap: 10px;
+            }
+            tr {
+                border: 1px solid rgba(216, 179, 106, 0.18);
+                border-radius: 12px;
+                padding: 8px;
+                background: rgba(12, 18, 28, 0.8);
+            }
+            td {
+                border-bottom: 0;
+                padding: 7px 2px;
+            }
+            td::before {
+                content: attr(data-label);
+                display: block;
+                font-size: 0.74rem;
+                color: var(--gold-2);
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                margin-bottom: 3px;
+                font-weight: 700;
+            }
+            .row-actions {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
+            .mini {
+                width: 100%;
+                min-height: 40px;
+            }
+        }
+        
+        @media (max-width: 420px) {
+            .tabs {
+                grid-template-columns: 1fr;
+            }
+            .section-title {
+                font-size: 0.95rem;
+            }
+            .account-box {
+                padding: 10px;
+                font-size: 0.9rem;
+            }
+            .clock #liveTime {
+                font-size: 1.05rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <header class="topbar">
+            <div class="title">
+                <h1>FIBB Masquerade Black Tie Dinner</h1>
+                <p>Ticket Application & Approval System • Event Date: 22 May</p>
+            </div>
+            <div class="clock">
+                <div id="liveDate"></div>
+                <span id="liveTime"></span>
+            </div>
+        </header>
+
+        <main class="panel">
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="client">Client Portal</button>
+                <button class="tab-btn" data-tab="admin">Admin Portal</button>
+            </div>
+
+            <section id="client" class="portal active">
+                <div class="card">
+                    <h2 class="section-title">Payment Account Details</h2>
+                    <div class="account-box">
+                        <div><strong>Bank:</strong> FIBB Event Collections Bank</div>
+                        <div><strong>Account Name:</strong> FIBB Dinner Committee</div>
+                        <div><strong>Account Number:</strong> 0134567890</div>
+                        <div><strong>Account Name:</strong> FIBB Dinner Committee</div>
+                        <div><strong>Ecocash Number:</strong> 0785974025</div>
+                        <div><strong>Amount:</strong> $10 per ticket / $40 for 5</div>
+                        <div><strong>Reference:</strong> Use your full name as transfer narration</div>
+                    </div>
+                    <p class="event-note">Dress Code: Masquerade Black Tie. Upload your payment receipt to complete your application.</p>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">New Ticket Application</h2>
+                    <form id="applicationForm">
+                        <div class="grid">
+                            <div>
+                                <label for="fullName">Full Name</label>
+                                <input id="fullName" name="fullName" required />
+                            </div>
+                            <div>
+                                <label for="email">Email</label>
+                                <input id="email" name="email" type="email" required />
+                            </div>
+                            <div>
+                                <label for="phone">Phone Number</label>
+                                <input id="phone" name="phone" required />
+                            </div>
+                            <div>
+                                <label for="ticketCount">Number of Tickets</label>
+                                <select id="ticketCount" name="ticketCount" required>
+                  <option value="">Select</option>
+                  <option>1</option>
+                  <option>2</option>
+                  <option>3</option>
+                  <option>4</option>
+                  <option>5</option>
+                </select>
+                            </div>
+                            <div style="grid-column: 1 / -1;">
+                                <label for="note">Special Note (optional)</label>
+                                <textarea id="note" name="note" rows="2" placeholder="Seating preference or other note"></textarea>
+                            </div>
+                            <div style="grid-column: 1 / -1;">
+                                <label for="receipt">Upload Proof of Payment (image or PDF)</label>
+                                <input id="receipt" type="file" accept="image/*,.pdf" required />
+                            </div>
+                        </div>
+                        <div style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button class="btn" type="submit">Submit Application</button>
+                            <button class="btn secondary" type="reset">Clear</button>
+                        </div>
+                        <div id="clientMsg" class="msg"></div>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">Track Application</h2>
+                    <div class="grid">
+                        <div>
+                            <label for="trackCode">Application Code</label>
+                            <input id="trackCode" placeholder="Example: FIBB-1234AB" />
+                        </div>
+                        <div style="align-self: end;">
+                            <button id="trackBtn" class="btn secondary" type="button">Track Status</button>
+                        </div>
+                    </div>
+                    <div id="trackResult" style="margin-top: 12px;"></div>
+                </div>
+            </section>
+
+            <section id="admin" class="portal">
+                <div class="card" id="adminLoginCard">
+                    <h2 class="section-title">Admin Login</h2>
+                    <p style="color: var(--muted); margin-bottom: 8px;">Enter admin passcode to manage client requests.</p>
+                    <div class="grid">
+                        <div>
+                            <label for="adminPass">Passcode</label>
+                            <input id="adminPass" type="password" placeholder="Enter passcode" />
+                        </div>
+                        <div style="align-self: end;">
+                            <button class="btn" id="adminLoginBtn" type="button">Login</button>
+                        </div>
+                    </div>
+                    <div id="adminLoginMsg" class="msg"></div>
+                </div>
+
+                <div class="card hidden" id="adminPanelCard">
+                    <h2 class="section-title">Client Applications Database</h2>
+                    <p id="syncStatus" class="sync-note">Sync mode: Local browser storage.</p>
+                    <div class="admin-tools">
+                        <input id="searchInput" placeholder="Search by name, email, code, status" style="max-width: 320px;" />
+                        <button id="refreshBtn" class="btn secondary" type="button">Refresh</button>
+                        <button id="logoutBtn" class="btn danger" type="button">Logout</button>
+                    </div>
+                    <div class="table-shell">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Client Details</th>
+                                    <th>Receipt No.</th>
+                                    <th>Receipt</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="adminEmpty" class="msg hidden">No applications yet.</div>
+                </div>
+            </section>
+        </main>
+
+        <div class="footer">FIBB Dinner Ticket System • Designed By Will Digitals (+263715895231)</div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = "fibb_dinner_applications_v1";
+        const ADMIN_PASSCODE = "FIBB2026";
+
+        const DB_CONFIG = {
+            // Set this URL to your Firebase Realtime Database URL to sync across all devices.
+            baseUrl: "",
+            authToken: ""
+        };
+
+        const isCloudDbEnabled = Boolean(DB_CONFIG.baseUrl && DB_CONFIG.baseUrl.includes("firebaseio.com"));
+
+        const tabs = document.querySelectorAll(".tab-btn");
+        const portals = document.querySelectorAll(".portal");
+
+        const appForm = document.getElementById("applicationForm");
+        const clientMsg = document.getElementById("clientMsg");
+        const receiptInput = document.getElementById("receipt");
+
+        const trackCodeInput = document.getElementById("trackCode");
+        const trackBtn = document.getElementById("trackBtn");
+        const trackResult = document.getElementById("trackResult");
+
+        const adminPassInput = document.getElementById("adminPass");
+        const adminLoginBtn = document.getElementById("adminLoginBtn");
+        const adminLoginMsg = document.getElementById("adminLoginMsg");
+        const adminLoginCard = document.getElementById("adminLoginCard");
+        const adminPanelCard = document.getElementById("adminPanelCard");
+        const adminTableBody = document.getElementById("adminTableBody");
+        const adminEmpty = document.getElementById("adminEmpty");
+        const searchInput = document.getElementById("searchInput");
+        const refreshBtn = document.getElementById("refreshBtn");
+        const logoutBtn = document.getElementById("logoutBtn");
+        const syncStatus = document.getElementById("syncStatus");
+
+        if (syncStatus) {
+            syncStatus.textContent = isCloudDbEnabled ?
+                "Sync mode: Cloud database (shared across devices)." :
+                "Sync mode: Local browser storage. Add Firebase URL in DB_CONFIG to share data across phones/devices.";
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById("liveDate").textContent = now.toLocaleDateString(undefined, {
+                weekday: "long",
+                year: "numeric",
+                month: "long",
+                day: "numeric"
+            });
+            document.getElementById("liveTime").textContent = now.toLocaleTimeString();
+        }
+
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        function switchTab(tabId) {
+            tabs.forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
+            portals.forEach((p) => p.classList.toggle("active", p.id === tabId));
+        }
+
+        tabs.forEach((btn) => {
+            btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+        });
+
+        function loadLocalApplications() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveLocalApplications(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function buildCloudUrl(path) {
+            const cleanBase = DB_CONFIG.baseUrl.replace(/\/+$/, "");
+            const cleanPath = String(path || "").replace(/^\/+/, "");
+            const query = DB_CONFIG.authToken ? `?auth=${encodeURIComponent(DB_CONFIG.authToken)}` : "";
+            return `${cleanBase}/${cleanPath}.json${query}`;
+        }
+
+        async function cloudGet(path) {
+            const response = await fetch(buildCloudUrl(path));
+            if (!response.ok) throw new Error(`Cloud read failed (${response.status})`);
+            return response.json();
+        }
+
+        async function cloudPut(path, payload) {
+            const response = await fetch(buildCloudUrl(path), {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            });
+            if (!response.ok) throw new Error(`Cloud write failed (${response.status})`);
+            return response.json();
+        }
+
+        async function cloudPatch(path, payload) {
+            const response = await fetch(buildCloudUrl(path), {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            });
+            if (!response.ok) throw new Error(`Cloud update failed (${response.status})`);
+            return response.json();
+        }
+
+        async function cloudDelete(path) {
+            const response = await fetch(buildCloudUrl(path), {
+                method: "DELETE"
+            });
+            if (!response.ok) throw new Error(`Cloud delete failed (${response.status})`);
+            return response.json();
+        }
+
+        async function loadApplications() {
+            if (!isCloudDbEnabled) {
+                return loadLocalApplications();
+            }
+
+            try {
+                const data = await cloudGet("applications");
+                if (!data || typeof data !== "object") return [];
+                const list = Object.values(data).filter(Boolean);
+                return list.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+            } catch (err) {
+                if (syncStatus) syncStatus.textContent = "Cloud unavailable. Using local browser storage temporarily.";
+                return loadLocalApplications();
+            }
+        }
+
+        async function saveApplication(application) {
+            if (!isCloudDbEnabled) {
+                const apps = loadLocalApplications();
+                apps.unshift(application);
+                saveLocalApplications(apps);
+                return;
+            }
+
+            await cloudPut(`applications/${application.code}`, application);
+        }
+
+        async function updateApplication(code, patch) {
+            if (!isCloudDbEnabled) {
+                const apps = loadLocalApplications();
+                const i = apps.findIndex((a) => a.code === code);
+                if (i === -1) return null;
+                apps[i] = {...apps[i],
+                    ...patch
+                };
+                saveLocalApplications(apps);
+                return apps[i];
+            }
+
+            await cloudPatch(`applications/${code}`, patch);
+            const latest = await cloudGet(`applications/${code}`);
+            return latest;
+        }
+
+        async function removeApplication(code) {
+            if (!isCloudDbEnabled) {
+                const next = loadLocalApplications().filter((a) => a.code !== code);
+                saveLocalApplications(next);
+                return;
+            }
+            await cloudDelete(`applications/${code}`);
+        }
+
+        async function backfillApprovedArtifacts() {
+            const apps = await loadApplications();
+            let changed = false;
+            for (const app of apps) {
+                if (app.status === "approved") {
+                    if (!app.receiptNumber) {
+                        app.receiptNumber = makeReceiptNumber(app.code);
+                        changed = true;
+                    }
+                    if (!app.ticketNumber) {
+                        app.ticketNumber = makeTicketNumber(app.code);
+                        changed = true;
+                    }
+                    if (!app.approvedAt) {
+                        app.approvedAt = app.updatedAt || new Date().toISOString();
+                        changed = true;
+                    }
+                }
+            }
+
+            if (changed) {
+                for (const app of apps) {
+                    await saveApplication(app);
+                }
+            }
+        }
+
+        function pad(num, size) {
+            return String(num).padStart(size, "0");
+        }
+
+        function makeReceiptNumber(code) {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = pad(now.getMonth() + 1, 2);
+            const d = pad(now.getDate(), 2);
+            const suffix = String(code || Math.random().toString(36).slice(2, 7)).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(-5);
+            return `FIBB-RCPT-${y}${m}${d}-${suffix}`;
+        }
+
+        function makeTicketNumber(code) {
+            const now = new Date();
+            const y = now.getFullYear();
+            const suffix = String(code || Math.random().toString(36).slice(2, 7)).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(-5);
+            return `FIBB-TKT-${y}-${suffix}`;
+        }
+
+        function makeCode() {
+            return "FIBB-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+        }
+
+        function statusBadge(status) {
+            const key = (status || "pending").toLowerCase();
+            return `<span class="status ${key}">${key}</span>`;
+        }
+
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/\"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function fileToDataURL(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        appForm.addEventListener("submit", async(e) => {
+            e.preventDefault();
+            clientMsg.textContent = "";
+
+            const file = receiptInput.files[0];
+            if (!file) {
+                clientMsg.textContent = "Please upload your payment receipt.";
+                return;
+            }
+
+            if (file.size > 2 * 1024 * 1024) {
+                clientMsg.textContent = "Receipt file too large. Keep it below 2MB.";
+                return;
+            }
+
+            const formData = new FormData(appForm);
+            const application = {
+                code: makeCode(),
+                fullName: formData.get("fullName") || document.getElementById("fullName").value.trim(),
+                email: formData.get("email") || document.getElementById("email").value.trim(),
+                phone: formData.get("phone") || document.getElementById("phone").value.trim(),
+                ticketCount: formData.get("ticketCount") || document.getElementById("ticketCount").value,
+                note: formData.get("note") || document.getElementById("note").value.trim(),
+                receiptName: file.name,
+                receiptType: file.type || "application/octet-stream",
+                receiptData: await fileToDataURL(file),
+                status: "pending",
+                createdAt: new Date().toISOString()
+            };
+
+            const requiredOk = application.fullName && application.email && application.phone && application.ticketCount;
+            if (!requiredOk) {
+                clientMsg.textContent = "Please complete all required fields.";
+                return;
+            }
+
+            await saveApplication(application);
+
+            appForm.reset();
+            clientMsg.innerHTML = `Application submitted. Your tracking code is <strong>${application.code}</strong>. Save this code.`;
+            trackCodeInput.value = application.code;
+            trackApplication(application.code);
+        });
+
+        async function trackApplication(codeInput) {
+            const code = (codeInput || "").trim().toUpperCase();
+            if (!code) {
+                trackResult.innerHTML = "<span class='msg'>Enter your application code.</span>";
+                return;
+            }
+
+            const app = (await loadApplications()).find((a) => a.code === code);
+            if (!app) {
+                trackResult.innerHTML = "<span class='msg'>Application not found. Check your code.</span>";
+                return;
+            }
+
+            const approvalDetails = app.status === "approved" ? `
+                <div><strong>Receipt Number:</strong> ${escapeHTML(app.receiptNumber || "Not generated yet")}</div>
+                <div><strong>Ticket Number:</strong> ${escapeHTML(app.ticketNumber || "Not generated yet")}</div>
+                <div style="margin-top: 8px;">
+                    <button class="btn" id="downloadTicketBtn" type="button" data-code="${escapeHTML(app.code)}">Download Ticket (PDF)</button>
+                </div>
+            ` : "";
+
+            trackResult.innerHTML = `
+                <div class="account-box">
+                    <div><strong>Name:</strong> ${escapeHTML(app.fullName)}</div>
+                    <div><strong>Code:</strong> ${escapeHTML(app.code)}</div>
+                    <div><strong>Submitted:</strong> ${new Date(app.createdAt).toLocaleString()}</div>
+                    <div><strong>Status:</strong> ${statusBadge(app.status)}</div>
+                    ${approvalDetails}
+                </div>
+            `;
+
+            const ticketBtn = document.getElementById("downloadTicketBtn");
+            if (ticketBtn) {
+                ticketBtn.addEventListener("click", () => downloadTicket(app.code));
+            }
+        }
+
+        trackBtn.addEventListener("click", () => trackApplication(trackCodeInput.value));
+
+        function openReceipt(app) {
+            const win = window.open();
+            if (!win) return;
+
+            if ((app.receiptType || "").includes("pdf")) {
+                win.document.write(`<embed src="${app.receiptData}" type="application/pdf" width="100%" height="100%" />`);
+            } else {
+                win.document.write(`<title>${escapeHTML(app.receiptName)}</title><img src="${app.receiptData}" alt="Receipt" style="max-width:100%;display:block;margin:0 auto;"/>`);
+            }
+        }
+
+        function escapePDFText(value) {
+            return String(value || "")
+                .replace(/\\/g, "\\\\")
+                .replace(/\(/g, "\\(")
+                .replace(/\)/g, "\\)")
+                .replace(/\r?\n/g, " ")
+                .replace(/[^\x20-\x7E]/g, "?");
+        }
+
+        function buildTicketPDFBlob(app) {
+            const approvedAt = app.approvedAt ? new Date(app.approvedAt).toLocaleString() : "N/A";
+            const lines = [
+                "FIBB Masquerade Black Tie Dinner Ticket",
+                "Event Date: 22 May",
+                "",
+                `Guest Name: ${app.fullName}`,
+                `Application Code: ${app.code}`,
+                `Receipt Number: ${app.receiptNumber || "N/A"}`,
+                `Ticket Number: ${app.ticketNumber || "N/A"}`,
+                `Ticket Quantity: ${app.ticketCount}`,
+                `Approval Time: ${approvedAt}`,
+                "",
+                "Dress Code: Masquerade Black Tie"
+            ];
+
+            let y = 800;
+            const lineGap = 22;
+            const textCommands = ["BT", "/F1 13 Tf"];
+            lines.forEach((line) => {
+                textCommands.push(`1 0 0 1 50 ${y} Tm (${escapePDFText(line)}) Tj`);
+                y -= lineGap;
+            });
+            textCommands.push("ET");
+
+            const stream = textCommands.join("\n") + "\n";
+            const objects = [
+                "<< /Type /Catalog /Pages 2 0 R >>",
+                "<< /Type /Pages /Count 1 /Kids [3 0 R] >>",
+                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+                `<< /Length ${stream.length} >>\nstream\n${stream}endstream`,
+                "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"
+            ];
+
+            let pdf = "%PDF-1.4\n";
+            const offsets = [0];
+            for (let i = 0; i < objects.length; i += 1) {
+                offsets.push(pdf.length);
+                pdf += `${i + 1} 0 obj\n${objects[i]}\nendobj\n`;
+            }
+
+            const xrefStart = pdf.length;
+            pdf += `xref\n0 ${objects.length + 1}\n`;
+            pdf += "0000000000 65535 f \n";
+            for (let i = 1; i < offsets.length; i += 1) {
+                pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+            }
+
+            pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+            return new Blob([pdf], {
+                type: "application/pdf"
+            });
+        }
+
+        async function downloadTicket(code) {
+            const app = (await loadApplications()).find((a) => a.code === code);
+            if (!app || app.status !== "approved" || !app.ticketNumber || !app.receiptNumber) {
+                alert("Ticket is only available for approved applications.");
+                return;
+            }
+
+            const blob = buildTicketPDFBlob(app);
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `${app.ticketNumber}.pdf`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        }
+
+        async function setStatus(code, status) {
+            const apps = await loadApplications();
+            const current = apps.find((a) => a.code === code);
+            if (!current) return;
+
+            const patch = {
+                status,
+                updatedAt: new Date().toISOString()
+            };
+
+            if (status === "approved") {
+                if (!current.receiptNumber) patch.receiptNumber = makeReceiptNumber(current.code);
+                if (!current.ticketNumber) patch.ticketNumber = makeTicketNumber(current.code);
+                if (!current.approvedAt) patch.approvedAt = new Date().toISOString();
+            }
+
+            await updateApplication(code, patch);
+            await renderAdminTable();
+        }
+
+        async function deleteApplication(code) {
+            await removeApplication(code);
+            await renderAdminTable();
+        }
+
+        async function renderAdminTable() {
+            const q = searchInput.value.trim().toLowerCase();
+            const apps = (await loadApplications()).filter((a) => {
+                const target = [a.code, a.fullName, a.email, a.status, a.phone, a.receiptNumber || ""].join(" ").toLowerCase();
+                return !q || target.includes(q);
+            });
+
+            adminTableBody.innerHTML = "";
+            adminEmpty.classList.toggle("hidden", apps.length > 0);
+
+            apps.forEach((app) => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td data-label="Code">${escapeHTML(app.code)}</td>
+                    <td data-label="Client Details">
+            <strong>${escapeHTML(app.fullName)}</strong><br/>
+            ${escapeHTML(app.email)}<br/>
+            ${escapeHTML(app.phone)}<br/>
+            Tickets: ${escapeHTML(app.ticketCount)}
+          </td>
+                    <td data-label="Receipt No.">${escapeHTML(app.receiptNumber || "-")}</td>
+                    <td data-label="Receipt">
+            <button class="mini" data-view="${escapeHTML(app.code)}">View Receipt</button><br/>
+            <small style="color: var(--muted);">${escapeHTML(app.receiptName)}</small>
+          </td>
+                    <td data-label="Status">${statusBadge(app.status)}</td>
+                    <td data-label="Actions">
+            <div class="row-actions">
+              <button class="mini ok" data-approve="${escapeHTML(app.code)}">Approve</button>
+              <button class="mini no" data-reject="${escapeHTML(app.code)}">Reject</button>
+              <button class="mini" data-pending="${escapeHTML(app.code)}">Pending</button>
+              <button class="mini no" data-delete="${escapeHTML(app.code)}">Delete</button>
+            </div>
+          </td>
+        `;
+                adminTableBody.appendChild(tr);
+            });
+
+            adminTableBody.querySelectorAll("[data-view]").forEach((btn) => {
+                btn.addEventListener("click", async() => {
+                    const app = (await loadApplications()).find((a) => a.code === btn.dataset.view);
+                    if (app) openReceipt(app);
+                });
+            });
+
+            adminTableBody.querySelectorAll("[data-approve]").forEach((btn) => {
+                btn.addEventListener("click", async() => setStatus(btn.dataset.approve, "approved"));
+            });
+
+            adminTableBody.querySelectorAll("[data-reject]").forEach((btn) => {
+                btn.addEventListener("click", async() => setStatus(btn.dataset.reject, "rejected"));
+            });
+
+            adminTableBody.querySelectorAll("[data-pending]").forEach((btn) => {
+                btn.addEventListener("click", async() => setStatus(btn.dataset.pending, "pending"));
+            });
+
+            adminTableBody.querySelectorAll("[data-delete]").forEach((btn) => {
+                btn.addEventListener("click", async() => {
+                    if (confirm("Delete this application?")) await deleteApplication(btn.dataset.delete);
+                });
+            });
+        }
+
+        adminLoginBtn.addEventListener("click", async() => {
+            if (adminPassInput.value === ADMIN_PASSCODE) {
+                adminLoginMsg.textContent = "Login successful.";
+                adminLoginCard.classList.add("hidden");
+                adminPanelCard.classList.remove("hidden");
+                await renderAdminTable();
+            } else {
+                adminLoginMsg.textContent = "Incorrect passcode.";
+            }
+        });
+
+        logoutBtn.addEventListener("click", () => {
+            adminPassInput.value = "";
+            adminLoginMsg.textContent = "Logged out.";
+            adminPanelCard.classList.add("hidden");
+            adminLoginCard.classList.remove("hidden");
+        });
+
+        refreshBtn.addEventListener("click", async() => renderAdminTable());
+        searchInput.addEventListener("input", async() => renderAdminTable());
+
+        backfillApprovedArtifacts();
+    </script>
+</body>
+
+</html>
